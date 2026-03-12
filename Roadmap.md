@@ -9,7 +9,7 @@
 
 > Everything here must be done before inviting beta testers.
 
-**Status: 18/23 DONE** — only Docker deployment test + docs/release prep remain.
+**Status: 26/31 DONE** — GitHub infra complete. Docker deployment test + docs/release prep + GH milestones/releases remain.
 
 ### Security Hardening (ALL DONE)
 | ID | Task | Commit |
@@ -59,6 +59,26 @@
 |----|------|--------|
 | T1 | Full UI smoke test — 42 scenarios Round 1, 30 scenarios Round 2 | Round 2 in progress |
 | T2 | Docker deployment test — build, PUID/PGID, healthcheck, socket | TODO |
+
+### GitHub Infrastructure (ALL DONE)
+| ID | Task | Status |
+|----|------|--------|
+| GH0a | CI workflow — Python 3.11/3.12/3.13 matrix, Docker host isolation | DONE |
+| GH0b | Docker publish workflow — test gate, buildx, multi-arch amd64+arm64 | DONE |
+| GH0c | YAML-form issue templates — bug report, feature request, beta test report | DONE |
+| GH0d | PR template — summary, changes, test plan checklist | DONE |
+| GH0e | Project Board — live task tracker with custom fields | DONE |
+| GH0f | Wiki — strategic docs, architecture, design decisions, roadmap | DONE |
+| GH0g | Labels — 15 project-specific labels | DONE |
+| GH0h | Discussions — structured categories with welcome post | DONE |
+
+### GitHub Infrastructure (TODO)
+| ID | Task | Status |
+|----|------|--------|
+| GH1 | Set up Milestones — v1.5.2-beta, v1.6, v2.0 | TODO |
+| GH2 | Create first GitHub Release — v1.5.2-beta.1 tag + notes | TODO |
+| GH3 | Enable branch protection on main — require CI pass + review | TODO |
+| GH4 | Convert high-priority board items to GitHub Issues | TODO |
 
 ### Documentation & Release Prep
 | ID | Task | Status |

@@ -51,42 +51,75 @@ They're setting up fresh or willing to restructure. They read TRaSH Guides. They
 
 ---
 
-## The Strategy-Based UI
+## The Two-Door Model
 
-### Core Concept: Progressive Disclosure via Strategy Cards
+### Supersedes: Strategy Cards (Earlier Draft)
 
-Instead of forcing every user through the same analysis flow, present **strategy options** that route to the appropriate depth. The key insight: all three personas get the same analysis engine underneath -- the UI just presents results differently.
+The strategy cards approach (big green button + targeted fix + full compliance cards on the results screen) was replaced by a simpler model: **let the user self-select at the front door, not after analysis.**
 
-### Pipeline Flow (Browse)
+### The Fire Department Metaphor
 
-After a stack is selected and analysis completes, the results screen offers three tiers:
+MapArr serves two fundamentally different needs:
 
-1. **Big green button** (top) = Firefighter path. The most common fix, one click. For path conflicts this is typically "add this remote path mapping" or "correct this volume mount."
-2. **Targeted Fix card** = Pragmatist path. Shows only the conflicts that are actually causing problems. Respects existing structure. RPM Wizard lives here.
-3. **Full Compliance card** = Architect path. Current full analysis with corrected YAML, all recommendations, mkdir suggestions.
+- **Left door: "My house is on fire."** Put it out. Now. Don't tell me about building codes.
+- **Right door: "I'm building a house."** Install sprinklers and smoke detectors so fires never happen.
 
-The green button is contextual -- it shows the single most impactful fix for the detected issues. If there are multiple Category A conflicts, it shows the primary one with an "and N more" indicator.
+### Landing Page
 
-### Paste Flow
-
-The paste flow is inherently Firefighter-oriented. Someone pasting an error message wants the answer, not a tour of their infrastructure.
+The entire UX pivots on one question at the entry point:
 
 ```
-[Paste error] -> [Parse] -> [Match to conflict] -> [Show fix]
+What brings you here?
+
+[I have an error]              [Analyze my stack]
 ```
 
-Strategy cards appear below the fix result for users who want to go deeper, but the default experience is: paste -> answer -> done.
+- **Left door** = Firefighter + Pragmatist path. Paste your error, get the fix. No dashboard, no stack grid, no restructure suggestions. Just the answer.
+- **Right door** = Architect path. Full pipeline dashboard, stack health scores, corrected YAML, TRaSH compliance. The current MapArr experience.
 
-### NAS-Aware Messaging
+### Why This Works
 
-When paths contain NAS indicators (truenas, nas, nfs, smb, cifs, mnt/, dataset-like structures), MapArr should:
+- **No persona detection needed** -- the user tells you who they are with one click
+- **No NAS-aware messaging logic on the left** -- the Firefighter path just gives the RPM answer, never shows restructure suggestions
+- **No strategy cards complexity** -- the fork happens before analysis, not after
+- **Paste flow and pipeline stop competing** -- they're separate journeys from the start
+- **Onboarding IS the product** -- that first screen is the onboarding
 
-- **Skip** `mkdir -p` suggestions (those directories are mount points, not things to create)
-- **Soften** restructure language ("Your NAS paths work differently -- here's how to bridge them" vs "Your paths are wrong")
+### The Conversion Funnel
+
+The left door isn't a dead end -- it's the start of a journey:
+
+1. User enters left door, pastes error, gets RPM fix in 30 seconds
+2. After fix: gentle nudge -- "Fixed! Want to see your full stack health?"
+3. User clicks through, discovers the dashboard, sees other issues they didn't know about
+4. They're now an Architect -- and they walked themselves there
+
+Nobody got told to restructure. Nobody was confused by options. They entered through the fire door, solved their problem, and received nudges along the way toward becoming the fire chief who deploys smoke detectors and sprinkler systems so they don't need firefighters.
+
+### Launch Sequencing
+
+This model enables a two-wave launch from one codebase:
+
+**Launch 1: "Paste your error, get the fix"**
+- Market only the left door
+- Maximum virality, minimum intimidation
+- The r/sonarr crowd googling "import failed path does not exist" at 11pm
+
+**Launch 2: "Now see your whole stack"**
+- Reveal the right door -- full dashboard, pipeline analysis, stack health
+- Same app, same Docker image. Existing users just see a new option
+- Two waves of attention, zero fragmentation
+
+### NAS-Aware Messaging (Right Door Only)
+
+NAS-aware messaging applies to the Architect path (right door) where full analysis runs. When paths contain NAS indicators (truenas, nas, nfs, smb, cifs, mnt/, dataset-like structures):
+
+- **Skip** `mkdir -p` suggestions (mount points, not directories to create)
+- **Soften** restructure language ("Your NAS paths work differently -- here's how to bridge them")
 - **Prefer** RPM/targeted fixes over volume restructure
-- **Acknowledge** that NAS setups are intentionally structured around dataset/share boundaries
+- **Acknowledge** dataset/share boundary structures
 
-Detection heuristic: if any host path in the compose file matches NAS patterns, flag the entire stack as NAS-managed and adjust messaging globally for that analysis.
+The left door doesn't need NAS awareness -- it just gives the fix without commentary.
 
 ---
 
@@ -153,10 +186,10 @@ This is a one-time setup. After that, MapArr has full read/write access to the a
 
 | Phase | What | When |
 |-------|------|------|
-| **Beta (current)** | Strategy UI with current compose-only engine | v1.6 |
-| **v1.7** | NAS-aware messaging, strategy cards, refined paste flow | Near term |
-| **v2.0** | API integration -- read arr configs, one-click RPM fix | Headline release |
-| **v2.x** | Proactive import failure detection, auto-remediation | Post-launch |
+| **Beta (current)** | Ship with current UI, gather feedback | v1.5.x |
+| **v1.7** | Two-door landing page, left door = paste/fix, right door = dashboard | Near term |
+| **v2.0** | API integration -- left door upgrades to "connect your arrs, I'll fix it" | Headline release |
+| **v2.x** | Monitoring/watch mode -- smoke detectors, proactive alerting | Post-launch |
 
 ---
 
@@ -164,8 +197,9 @@ This is a one-time setup. After that, MapArr has full read/write access to the a
 
 These extend the principles in [Design Decisions](Design-Decisions):
 
-- **You win either way.** Every strategy card leads to a working setup. The Firefighter gets a quick fix. The Pragmatist keeps their structure. The Architect gets best practice. None of them are wrong.
+- **Two doors, one building.** The Firefighter and the Architect enter differently but use the same engine. One codebase, one Docker image, two experiences.
+- **You win either way.** The left door fixes your problem. The right door prevents future problems. Neither is wrong.
 - **Respect what works.** If a NAS user's paths are functional, don't tell them to restructure. Offer the bridge (RPM) instead of the demolition.
-- **The green button is earned.** It only appears when MapArr is confident in the fix. If the analysis is ambiguous, fall back to strategy cards.
-- **API integration is opt-in.** MapArr works fully without API keys. Keys unlock the "I'll fix it for you" tier. No user is left behind.
-- **Explain when asked, act when told.** Default to action (Firefighter). Offer depth (Architect) to those who seek it. The Pragmatist gets both -- targeted action with enough context to trust it.
+- **The left door earns the right door.** Fix someone's fire first. Then offer them smoke detectors. Never lead with "your house needs rewiring."
+- **API integration is opt-in.** MapArr works fully without API keys. Keys upgrade the left door from "here's what to fix" to "I fixed it for you."
+- **Explain when asked, act when told.** Left door defaults to action. Right door defaults to education. Both end with a working setup.
